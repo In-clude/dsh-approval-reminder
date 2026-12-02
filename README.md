@@ -21,7 +21,7 @@
 - 🧹 审批结束或问题被回答（允许/拒绝/取消/撤回）→ 对应通知自动关闭
 - 🔒 只读本地状态，**不参与审批决策、不代替你答题**，不发起任何网络请求
 
-![DSH 设置 → 通知提醒：审批桌面通知、任务完成通知、全局提醒提示音、页面内提醒提示音四行开关](https://raw.githubusercontent.com/In-clude/dsh-approval-reminder/main/docs/images/client.png)
+<img src="https://raw.githubusercontent.com/In-clude/dsh-approval-reminder/main/docs/images/client.png" width="630" alt="DSH 设置 → 通知提醒：审批桌面通知、任务完成通知、全局提醒提示音、页面内提醒提示音四行开关">
 
 ---
 

@@ -21,7 +21,7 @@ The plugin is plain JavaScript — **no runtime dependencies, no build step** �
 - 🧹 Once the request settles (answered, allowed, rejected, cancelled or withdrawn) → that notification closes
 - 🔒 Reads local state only, **never takes part in the decision and never answers for you**, makes no network request
 
-![DSH Settings → Notifications: approval desktop notifications, task-finished notifications, global reminder chime and in-page reminder chime](https://raw.githubusercontent.com/In-clude/dsh-approval-reminder/main/docs/images/client.png)
+<img src="https://raw.githubusercontent.com/In-clude/dsh-approval-reminder/main/docs/images/client.png" width="630" alt="DSH Settings → Notifications: approval desktop notifications, task-finished notifications, global reminder chime and in-page reminder chime">
 
 ---
 
