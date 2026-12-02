@@ -21,6 +21,8 @@
 - 🧹 审批结束或问题被回答（允许/拒绝/取消/撤回）→ 对应通知自动关闭
 - 🔒 只读本地状态，**不参与审批决策、不代替你答题**，不发起任何网络请求
 
+![DSH 设置 → 通知提醒：审批桌面通知、任务完成通知、全局提醒提示音、页面内提醒提示音四行开关](https://raw.githubusercontent.com/In-clude/dsh-approval-reminder/main/docs/images/client.png)
+
 ---
 
 ## 目录
@@ -146,7 +148,7 @@ dsh plugin --profile web add "D:\path\to\dsh-approval-reminder"
 
 全屏（F11、网页全屏看视频、演示）时通知不弹，通常不是插件没触发，而是被系统或浏览器在外层拦掉了。按顺序检查：
 
-![Windows 11 设置 → 系统 → 通知：「自动启用“请勿打扰”」就在这一页，第 1 步要展开它](docs/images/windows11-notification-settings.png)
+![Windows 11 设置 → 系统 → 通知：「自动启用“请勿打扰”」就在这一页，第 1 步要展开它](https://raw.githubusercontent.com/In-clude/dsh-approval-reminder/main/docs/images/windows11-notification-settings.png)
 
 1. **Windows 的「自动勿扰」**：Windows 11 默认在「在全屏模式下使用应用时」自动打开勿扰，此时所有通知（不只网页通知）都会被静默丢弃。打开 **设置 → 系统 → 通知 → 自动启用「请勿打扰」**，取消勾选 **「在全屏模式下使用应用时」**；需要的话一并取消「投影屏幕时」「玩游戏时」「Windows 功能更新后的第一小时」。
 2. **手动打开的勿扰 / 专注助手**：任务栏通知中心里确认勿扰没开着（月亮 / 铃铛图标），开着就关掉。
@@ -268,7 +270,7 @@ category: notify
 
 ## 版本与更新记录
 
-当前版本 `0.7.1`。变更记录见 [CHANGELOG.md](CHANGELOG.md)，遵循语义化版本：行为变更升 minor，纯文档不升版本。
+当前版本 `0.7.2`。变更记录见 [CHANGELOG.md](CHANGELOG.md)，遵循语义化版本：行为变更升 minor，纯文档不升版本。
 
 发版流程：更新 `package.json` 的 `version` 与 `CHANGELOG.md` → 推送 `main` → 推送 `vX.Y.Z` tag。
 tag 会触发 `.github/workflows/release.yml`：跑 `npm test`、校验 tag 与 `package.json` 版本一致，再通过

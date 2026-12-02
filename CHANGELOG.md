@@ -3,6 +3,14 @@
 本项目的显著变更记录在这里，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本号遵循 [Semantic Versioning](https://semver.org/lang/zh-CN/)。
 
+## [0.7.2] - 2026-12-02
+
+### Changed
+
+- 文档：README（中文/英文同步）新增「设置 → 通知提醒」界面截图；README 里的图片改用 GitHub raw 绝对地址，
+  避免 npmjs.com 把相对路径解析成 404。
+- 本次为文档补丁版本，用于验证 tag 触发的 npm staged 发布流程。
+
 ## [0.7.1] - 2026-11-22
 
 ### Changed

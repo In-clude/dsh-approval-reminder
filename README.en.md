@@ -21,6 +21,8 @@ The plugin is plain JavaScript — **no runtime dependencies, no build step** �
 - 🧹 Once the request settles (answered, allowed, rejected, cancelled or withdrawn) → that notification closes
 - 🔒 Reads local state only, **never takes part in the decision and never answers for you**, makes no network request
 
+![DSH Settings → Notifications: approval desktop notifications, task-finished notifications, global reminder chime and in-page reminder chime](https://raw.githubusercontent.com/In-clude/dsh-approval-reminder/main/docs/images/client.png)
+
 ---
 
 ## Contents
@@ -146,7 +148,7 @@ If you accidentally pressed “Block”: click the site icon at the left of Edge
 
 While the browser is fullscreen (F11, web-fullscreen video, a presentation), a missing notification usually means the reminder was raised but something outside the plugin swallowed it. Check these in order:
 
-![Windows 11 Settings → System → Notifications (Chinese UI): “Automatically turn on Do Not Disturb” lives on this page and is expanded in step 1](docs/images/windows11-notification-settings.png)
+![Windows 11 Settings → System → Notifications (Chinese UI): “Automatically turn on Do Not Disturb” lives on this page and is expanded in step 1](https://raw.githubusercontent.com/In-clude/dsh-approval-reminder/main/docs/images/windows11-notification-settings.png)
 
 1. **Windows' automatic Do Not Disturb**: Windows 11 turns DND on by default “when using an app in full-screen mode”, and DND silently drops every notification (not just web ones). Open **Settings → System → Notifications → Automatically turn on Do Not Disturb** and clear **“When using an app in full-screen mode”**; clear “When duplicating my display”, “When playing a game” and “For the first hour after Windows updates” too if you want them out of the way.
 2. **DND / Focus assist turned on manually**: check the notification centre (the moon / bell icon in the taskbar) and switch it off.
@@ -268,7 +270,7 @@ Listing requirements: `package.json` declares `dsh.bundle`, the repository is at
 
 ## Version and changelog
 
-Current version `0.7.1`. See [CHANGELOG.md](CHANGELOG.md); the project follows semantic versioning — behaviour changes bump minor, documentation-only changes do not bump the version.
+Current version `0.7.2`. See [CHANGELOG.md](CHANGELOG.md); the project follows semantic versioning — behaviour changes bump minor, documentation-only changes do not bump the version.
 
 Release flow: update `package.json` `version` and `CHANGELOG.md` → push `main` → push a `vX.Y.Z` tag.
 The tag triggers `.github/workflows/release.yml`, which runs `npm test`, checks that the tag matches `package.json`,
