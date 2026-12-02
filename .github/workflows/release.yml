@@ -1,0 +1,137 @@
+name: release
+
+# 推 v*.*.* tag → 校验 → 测试 → 通过 npm trusted publishing (OIDC)
+# 执行 npm stage publish；在 npmjs.com 用 2FA 批准后才成为 latest。
+# 不需要 NPM_TOKEN；一次性在 npm 侧配置 trusted publisher（见 README / AGENTS.md）。
+# workflow_dispatch 只做校验、测试和打包 dry-run，不会发布任何东西。
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # OIDC: npm trusted publishing + provenance
+
+    env:
+      NPM_CONFIG_REGISTRY: https://registry.npmjs.org
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          # 故意不设 registry-url：它会写入 ${NODE_AUTH_TOKEN} 占位，
+          # 而 trusted publishing 必须在没有 token 的情况下运行。
+
+      - name: Tag matches package.json version
+        if: github.event_name == 'push'
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          if [ "v${version}" != "${GITHUB_REF_NAME}" ]; then
+            echo "::error::tag ${GITHUB_REF_NAME} does not match package.json version ${version}"
+            exit 1
+          fi
+          echo "releasing ${version}"
+
+      - name: Use npm with staged publishing support
+        run: |
+          npm install -g npm@11
+          npm --version
+          node -e '
+            const [major, minor] = process.argv[1].split(".").map(Number);
+            if (major < 11 || (major === 11 && minor < 15)) {
+              console.error("npm >= 11.15.0 is required for staged publishing");
+              process.exit(1);
+            }
+          ' "$(npm --version)"
+
+      - name: Install dev dependencies
+        run: npm ci
+
+      - name: Test
+        run: npm test
+
+      - name: Verify pack contents
+        run: npm pack --dry-run
+
+      - name: Check whether the version is already published
+        if: github.event_name == 'push'
+        id: registry
+        run: |
+          node --input-type=module <<'JS'
+          import { appendFileSync, readFileSync } from 'node:fs';
+          const { name, version } = JSON.parse(readFileSync('package.json', 'utf8'));
+          const response = await fetch(`https://registry.npmjs.org/${encodeURIComponent(name)}/${version}`);
+          if (!response.ok && response.status !== 404) {
+            throw new Error(`Registry check failed: HTTP ${response.status}`);
+          }
+          appendFileSync(process.env.GITHUB_OUTPUT, `published=${response.ok}\n`);
+          JS
+
+      - name: Stage the release
+        if: github.event_name == 'push' && steps.registry.outputs.published != 'true'
+        run: npm stage publish --provenance --access public
+
+      - name: Summary (staged)
+        if: github.event_name == 'push' && steps.registry.outputs.published != 'true'
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          {
+            echo "## npm staged release ${version}"
+            echo ""
+            echo "The tarball is staged, not public yet. Approve it with 2FA:"
+            echo ""
+            echo "- npmjs.com: https://www.npmjs.com/package/dsh-approval-reminder"
+            echo "- CLI: \`npm stage list dsh-approval-reminder\` then \`npm stage approve <stage-id>\`"
+            echo ""
+            echo "After approval: https://registry.npmjs.org/dsh-approval-reminder/latest"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Already published
+        if: github.event_name == 'push' && steps.registry.outputs.published == 'true'
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          echo "::notice::dsh-approval-reminder@${version} is already published; nothing to do."
+          {
+            echo "### Already published"
+            echo ""
+            echo "\`dsh-approval-reminder@${version}\` is already on npm; skipped."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Validation only (workflow_dispatch)
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          {
+            echo "### Release workflow validation"
+            echo ""
+            echo "Manual runs only run checks, tests and \`npm pack --dry-run\`; nothing was published."
+            echo "Publishing runs on a \`v*.*.*\` tag push."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Failure hints
+        if: failure()
+        run: |
+          {
+            echo "### Release failed"
+            echo ""
+            echo "If npm rejected the version because it is already staged:"
+            echo ""
+            echo "\`npm stage list dsh-approval-reminder\` → approve/reject the pending stage → re-run the failed tag run."
+            echo ""
+            echo "If npm returned 403/ENEEDAUTH: check the package's trusted publisher points at this repository and \`release.yml\`."
+          } >> "$GITHUB_STEP_SUMMARY"

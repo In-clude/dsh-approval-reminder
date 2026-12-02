@@ -196,6 +196,7 @@ If neither sound nor popup appears, open the [debug switch](#using-it-and-testin
 | `jsconfig.json` | Type-check configuration (`checkJs` + `strict`) |
 | `scripts/check.mjs` | Dependency-free static checks (39 of them) |
 | `.github/workflows/check.yml` | CI: `npm ci` → type check → static checks |
+| `.github/workflows/release.yml` | Release CI: on a `v*.*.*` tag, runs tests and sends the version to npm's approval queue via OIDC |
 
 ## Development
 
@@ -268,6 +269,12 @@ Listing requirements: `package.json` declares `dsh.bundle`, the repository is at
 ## Version and changelog
 
 Current version `0.7.1`. See [CHANGELOG.md](CHANGELOG.md); the project follows semantic versioning — behaviour changes bump minor, documentation-only changes do not bump the version.
+
+Release flow: update `package.json` `version` and `CHANGELOG.md` → push `main` → push a `vX.Y.Z` tag.
+The tag triggers `.github/workflows/release.yml`, which runs `npm test`, checks that the tag matches `package.json`,
+and runs `npm stage publish` through npm trusted publishing (OIDC, no `NPM_TOKEN`). The package uses staged
+publishing, so the version waits in the approval queue until a maintainer approves it with 2FA on npmjs.com;
+maintainers configure this repository's `release.yml` as the npm trusted publisher once.
 
 ## License
 

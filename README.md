@@ -196,6 +196,7 @@ dsh plugin --profile web add "D:\path\to\dsh-approval-reminder"
 | `jsconfig.json` | `checkJs` + `strict` 的类型检查配置 |
 | `scripts/check.mjs` | 无依赖静态检查（39 项） |
 | `.github/workflows/check.yml` | CI：`npm ci` → 类型检查 → 静态检查 |
+| `.github/workflows/release.yml` | 发布 CI：推送 `v*.*.*` tag 后跑测试并用 OIDC 把版本送入 npm 审批队列 |
 
 ## 开发
 
@@ -268,6 +269,12 @@ category: notify
 ## 版本与更新记录
 
 当前版本 `0.7.1`。变更记录见 [CHANGELOG.md](CHANGELOG.md)，遵循语义化版本：行为变更升 minor，纯文档不升版本。
+
+发版流程：更新 `package.json` 的 `version` 与 `CHANGELOG.md` → 推送 `main` → 推送 `vX.Y.Z` tag。
+tag 会触发 `.github/workflows/release.yml`：跑 `npm test`、校验 tag 与 `package.json` 版本一致，再通过
+npm trusted publishing（OIDC，无需 `NPM_TOKEN`）执行 `npm stage publish`。包当前使用 staged publishing，
+版本先进入审批队列，在 npmjs.com 用 2FA 批准后才成为 `latest`；维护者需一次性把本仓库的 `release.yml`
+配为 npm trusted publisher。
 
 ## License
 
