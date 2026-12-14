@@ -48,7 +48,11 @@ interface SessionStatusEntry {
   readonly running?: boolean | undefined;
 }
 
-/** The observable pair exposed as `uiSession.sessionStatus`. */
+/**
+ * The observable pair exposed as `uiSession.sessionStatus`: since DSH 0.3.0 a
+ * sub-service registered by `@deepseek-ai/dsh-client-ui-session-status`, so a
+ * reader must name `'uiSession.sessionStatus'` in its own inject list.
+ */
 interface SessionStatusObservable {
   getSnapshot(): ReadonlyMap<string, SessionStatusEntry>;
   subscribe(listener: () => void): () => void;

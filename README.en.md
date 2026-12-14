@@ -90,6 +90,9 @@ What it does **not** do: it does not change outcomes, does not touch sandbox pol
 
 ## Requirements
 
+0. **DSH ≥ `0.3.0-rc.1`** (`engines.dsh` in `package.json`): since 0.3.0 the Session status table is the
+   separate sub-service `uiSession.sessionStatus`, which is the contract this plugin subscribes to; on
+   0.2.x stay on `0.7.2`.
 1. Windows **Settings → System → Notifications** must allow **Microsoft Edge** (when it is off, Windows drops web notifications).
 2. Do not be in Focus assist / Do Not Disturb — and check Windows' automatic DND: **Settings → System → Notifications → Automatically turn on Do Not Disturb** is on by default for “when using an app in full-screen mode” on Windows 11, and while it is on, fullscreen silently drops notifications. Clear that box — see [Troubleshooting: no notification in fullscreen](#troubleshooting-no-notification-in-fullscreen).
 3. Keep the DSH Web page open — minimizing is fine, but a closed tab stops the notifications (no Service Worker / Push here).
@@ -160,7 +163,7 @@ If neither sound nor popup appears, open the [debug switch](#using-it-and-testin
 
 | Concern | Approach |
 | --- | --- |
-| Where the state comes from | Subscribe to the client's `uiSession.sessionStatus` (a plain `getSnapshot` / `subscribe` observable): approvals are `pendingInteraction.kind === 'approval'`, questions are `'question'` / `'plan-review'` (a `review` card that only replays history is skipped), completions are the `running` `true → false` transition |
+| Where the state comes from | Subscribe to the client's `uiSession.sessionStatus` (a plain `getSnapshot` / `subscribe` observable): approvals are `pendingInteraction.kind === 'approval'`, questions are `'question'` / `'plan-review'` (a `review` card that only replays history is skipped), completions are the `running` `true → false` transition. Since DSH 0.3.0 it is a **sub-service** registered by its own package, so the plugin injects both `uiSession` and `uiSession.sessionStatus` — injecting only the former makes Cordis refuse the property read and leaves every reminder silent (fixed in 0.7.3) |
 | When to announce | `document.visibilityState === 'visible' && document.hasFocus()` means “the user is looking” → desktop notifications stay silent, and the **in-page reminder chime** decides whether to sound; the check runs again on `visibilitychange` / `focus` / `blur`, so a request that arrived while reading is announced once you leave; one request (`sessionId + request key`) raises its desktop notification at most once and its in-page chime at most once: after the in-page chime has sounded, leaving the page still raises the desktop notification, while a request already announced by the desktop notification does **not** chime again when you come back |
 | Approval notification | `new Notification(title, { body, tag, requireInteraction: true })` with `tag = 'dsh-approval:<sessionId>'` so notifications of one Session replace each other |
 | Question notification | The same rules as an approval: the same “only while off-page” decision, the same deduplication and auto-close, `requireInteraction: true`; only the title (`A choice is needed`), the body (the first question) and `tag = 'dsh-question:<sessionId>'` differ |
@@ -228,6 +231,12 @@ Verified on Windows + Edge (DSH Web on `127.0.0.1`):
 - **reminder chime (0.5.0)**: verified on Windows + Edge — the chime is audible for task-finished reminders both in true fullscreen and in Bilibili “web fullscreen”; the “notification `silent` while the chime plays, exactly one sound per reminder” pairing is covered by `npm test` / `node --check` and a sandbox behaviour harness.
 - **question reminder (0.5.0)**: recognising `ask_user_question` / `plan-review`, the copy, the `tag`, deduplication, “silent while you look, announced once you leave” and skipping review cards are each asserted in a local stub environment (a fake `uiSession.sessionStatus` plus a fake `Notification`); **whether the real system notification appears still needs a real run to confirm**.
 - **in-page reminder chime (0.7.0)**: asserted item by item in a local stub environment (a fake `uiSession.sessionStatus`, a fake `Notification` and a fake `AudioContext`): it sounds in-page by default, exactly once per request and again for a new request; leaving the page raises the desktop notification without a duplicate; **a request already announced by a desktop notification does not chime again when you return**; it still sounds when notification permission is denied; it stays silent with the switch off; task completions are governed by the **Task-finished notifications** switch and the subagent rule; it sounds after the first gesture unlocks the audio context; the settings page renders four rows and both chime switches have the expected defaults. **Whether the sound really reaches the speakers still needs your own real run to confirm** (the plugin cannot verify that a sound arrived at the speakers).
+- **DSH 0.3.0 sub-service contract (0.7.3)**: verified on DSH 0.3.0-rc.1 + Edge — a question chimes in-page
+  while you are looking at the page, and leaving **without answering** raises the “A choice is needed”
+  desktop notification; asking again in the same Session still reminds (deduplicated by
+  `sessionId + request key`). The same fix has a before/after stub comparison: on the 0.3.0 inject rules,
+  0.7.2 throws `cannot get property "uiSession.sessionStatus" without inject` and subscribes 0 listeners
+  (so it raises nothing at all), while 0.7.3 subscribes and notifies.
 
 Not covered: headless / API Sessions, reminders after the page is closed, macOS / Linux desktop notifications, and multiple tabs open at the same time.
 

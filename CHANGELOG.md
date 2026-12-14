@@ -3,6 +3,21 @@
 本项目的显著变更记录在这里，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本号遵循 [Semantic Versioning](https://semver.org/lang/zh-CN/)。
 
+## [0.7.3] - 2026-12-14
+
+### Fixed
+
+- 修复 DSH 0.3.0-rc.1 上**完全没有提醒**（桌面通知不弹、全局和页面内提示音都不响，设置页仍正常）：
+  0.3.0 把会话状态表从 `uiSession` 搬进独立包
+  `@deepseek-ai/dsh-client-ui-session-status`，注册为子服务 `uiSession.sessionStatus`。插件原来只注入
+  `['uiSession']`，读取该属性时被 Cordis 拒绝
+  （`cannot get property "uiSession.sessionStatus" without inject`），异常发生在 `ctx.inject` 回调里，
+  通知器因此从未订阅状态快照。现在 `inject` 改为
+  `['uiSession', 'uiSession.sessionStatus']` 并直接读子服务，`getSnapshot` / `subscribe` 的契约
+  （`running`、`pendingInteraction`）在 0.3.0 未变。
+- `package.json` 新增 `engines.dsh: ^0.3.0-rc.1`：0.2.x 上这套注入永远等不到子服务，
+   会静默失效，所以由 DSH 的兼容性检查直接拒绝，而不是装作正常。
+
 ## [0.7.2] - 2026-12-02
 
 ### Changed

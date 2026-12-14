@@ -1085,9 +1085,15 @@ window.__ModuleLoader__.load({
       };
       const notifier = new ReminderNotifier(deps);
 
-      ctx.inject(['uiSession'], (scope) => {
-        const uiSession = /** @type {{ sessionStatus?: SessionStatusObservable } | undefined} */ (ctx.get('uiSession'));
-        const status = uiSession === undefined ? undefined : uiSession.sessionStatus;
+      // DSH 0.3.0 moved the status table out of `uiSession` into the separate
+      // `@deepseek-ai/dsh-client-ui-session-status` package, which registers it as
+      // the sub-service `uiSession.sessionStatus`. Cordis refuses to read a
+      // sub-service whose full name is absent from this fiber's inject list
+      // ("cannot get property ... without inject"), so injecting only `uiSession`
+      // made the read throw inside this callback and left `notifier` unsubscribed:
+      // no desktop notification and no chime, while the settings page still worked.
+      ctx.inject(['uiSession', 'uiSession.sessionStatus'], (scope) => {
+        const status = /** @type {SessionStatusObservable | undefined} */ (scope.get('uiSession.sessionStatus'));
         if (status === undefined || typeof status.subscribe !== 'function') return;
         scope.effect(() => notifier.watch(status), 'approval-reminder: pending interactions');
         scope.effect(() => () => notifier.dispose(), 'approval-reminder: notifications');

@@ -90,6 +90,8 @@ DSH 在命令需要更高权限时会发起一次审批请求（例如沙箱拒�
 
 ## 前提条件
 
+0. **DSH ≥ `0.3.0-rc.1`**（`package.json` 的 `engines.dsh`）：0.3.0 起会话状态表是独立子服务
+   `uiSession.sessionStatus`，本插件按新契约订阅；0.2.x 请继续用 `0.7.2`。
 1. Windows **设置 → 系统 → 通知** 里允许 **Microsoft Edge**（关掉时系统会直接丢弃网页通知）。
 2. 不要处于专注助手 / 勿扰模式；也检查 **设置 → 系统 → 通知 → 自动启用「请勿打扰」**：Windows 11 默认勾选「在全屏模式下使用应用时」，全屏时会自动进入勿扰、通知被静默丢弃，取消勾选即可，见[排查：全屏时收不到通知](#排查全屏时收不到通知)。
 3. DSH Web 页面保持打开——可以最小化，但**关掉标签页就没有通知了**（插件不用 Service Worker / Push）。
@@ -160,7 +162,7 @@ dsh plugin --profile web add "D:\path\to\dsh-approval-reminder"
 
 | 关注点 | 做法 |
 | --- | --- |
-| 状态来源 | 订阅客户端 `uiSession.sessionStatus`（`getSnapshot` / `subscribe` 的纯 observable）：审批看 `pendingInteraction.kind === 'approval'`，提问看 `'question'` / `'plan-review'`（`review` 非空的回顾卡跳过），完成看 `running` 的 `true → false` 跳变 |
+| 状态来源 | 订阅客户端 `uiSession.sessionStatus`（`getSnapshot` / `subscribe` 的纯 observable）：审批看 `pendingInteraction.kind === 'approval'`，提问看 `'question'` / `'plan-review'`（`review` 非空的回顾卡跳过），完成看 `running` 的 `true → false` 跳变。DSH 0.3.0 起它是独立包注册的**子服务**，所以插件同时注入 `uiSession` 与 `uiSession.sessionStatus`——只注入前者会被 Cordis 拒绝属性读取，表现为一条提醒都没有（0.7.3 修复） |
 | 提醒时机 | `document.visibilityState === 'visible' && document.hasFocus()` 视为“正在看页面”→ 桌面通知静默，改由「页面内提醒提示音」判断是否响；在 `visibilitychange` / `focus` / `blur` 时重新判断，所以**离开页面后才补发通知**；同一请求（`sessionId + request key`）桌面通知只发一次、页面内提示音也只响一次：页面内响过之后离开页面仍会补发桌面通知，而离开页面时已弹过桌面通知的请求，回到页面**不再补响**页面内提示音 |
 | 审批通知 | `new Notification(title, { body, tag, requireInteraction: true })`；`tag = 'dsh-approval:<sessionId>'` 让同一会话的通知互相替换 |
 | 提问通知 | 与审批同一套规则：同样的“只在页面外提醒”判定、同样的去重与自动关闭、`requireInteraction: true`；只有标题（`需要你的选择`）、正文（第一道题）与 `tag = 'dsh-question:<sessionId>'` 不同 |
@@ -228,6 +230,11 @@ npm test                 # = typecheck + node scripts/check.mjs（39 项）
 - **提醒提示音（0.5.0）**：已在 Windows + Edge 实测：真全屏与 B站「网页全屏」看视频时，任务完成提醒都能听到提示音；「提示音可用时通知设为 `silent`、每次提醒恰好响一次」的配对由 `npm test` / `node --check` 与沙箱行为校验覆盖。
 - **提问提醒（0.5.0）**：`ask_user_question` / `plan-review` 的识别、文案、`tag`、去重、“正在看页面时不弹、切走后补发”、回顾卡跳过，均由本地桩环境（假 `uiSession.sessionStatus` + 假 `Notification`）逐条断言通过；**真实提问场景下的系统通知是否弹出仍需实测确认**。
 - **页面内提醒提示音（0.7.0）**：由本地桩环境（假 `uiSession.sessionStatus` + 假 `Notification` + 假 `AudioContext`）逐条断言：页面内默认响、同一请求只响一次、新请求再响、离开页面补发桌面通知且不重复、**已弹过桌面通知的请求回到页面不再补响**、通知权限被拒仍响、开关关闭不响、任务完成受「任务完成通知」与子代理规则控制、首次手势解锁后补响；设置页渲染四行、两个提示音开关的默认值符合预期。**真实扬声器输出仍需你实测确认**（插件无法验证声音是否真的到达扬声器）。
+- **DSH 0.3.0 子服务契约（0.7.3）**：在 DSH 0.3.0-rc.1 + Edge 上实测通过——问题弹出时
+  留在页面上能听到两声提示音，**先不回答**、切到别的窗口后弹出「需要你的选择」桌面通知，
+  同一会话再次提问仍会提醒（去重按 `sessionId + request key`）。同一修复另由桩环境做前后对照：
+  0.7.2 在 0.3.0 的注入规则下抛 `cannot get property "uiSession.sessionStatus" without inject`、
+  订阅数为 0（因此一条提醒都不发），0.7.3 订阅成功并发出通知。
 
 未覆盖：headless / API 会话、页面关闭后的提醒、macOS / Linux 桌面通知、多标签页同时打开时的表现。
 
