@@ -237,6 +237,10 @@ Verified on Windows + Edge (DSH Web on `127.0.0.1`):
   `sessionId + request key`). The same fix has a before/after stub comparison: on the 0.3.0 inject rules,
   0.7.2 throws `cannot get property "uiSession.sessionStatus" without inject` and subscribes 0 listeners
   (so it raises nothing at all), while 0.7.3 subscribes and notifies.
+- **approval channel (re-tested on 0.7.3)**: a real approval request after the same fix (an escalated
+  out-of-workspace write) chimes in-page while you are looking at the approval panel, and leaving
+  **without answering** raises the “Approval needed” desktop notification with the tool name (`pwsh`)
+  and the reason; allowing it afterwards runs the command and clears the reminder.
 
 Not covered: headless / API Sessions, reminders after the page is closed, macOS / Linux desktop notifications, and multiple tabs open at the same time.
 

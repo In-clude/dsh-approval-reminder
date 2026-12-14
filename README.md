@@ -235,6 +235,9 @@ npm test                 # = typecheck + node scripts/check.mjs（39 项）
   同一会话再次提问仍会提醒（去重按 `sessionId + request key`）。同一修复另由桩环境做前后对照：
   0.7.2 在 0.3.0 的注入规则下抛 `cannot get property "uiSession.sessionStatus" without inject`、
   订阅数为 0（因此一条提醒都不发），0.7.3 订阅成功并发出通知。
+- **审批通道（0.7.3 复测）**：同一次修复后实测了真实审批请求（申请一次越界写权限）：审批面板出现、
+  人还在页面上时**响了两声提示音**；**不作答**、切到别的窗口后弹出「需要审批」桌面通知，
+  正文带工具名（`pwsh`）与申请原因；回到页面点「允许」后命令正常执行，提醒随之收走。
 
 未覆盖：headless / API 会话、页面关闭后的提醒、macOS / Linux 桌面通知、多标签页同时打开时的表现。
 
