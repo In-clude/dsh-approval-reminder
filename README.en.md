@@ -241,6 +241,10 @@ Verified on Windows + Edge (DSH Web on `127.0.0.1`):
   out-of-workspace write) chimes in-page while you are looking at the approval panel, and leaving
   **without answering** raises the “Approval needed” desktop notification with the tool name (`pwsh`)
   and the reason; allowing it afterwards runs the command and clears the reminder.
+- **task-finished channel (re-tested on 0.7.3)**: a turn was held open for 90 seconds so the page could
+  go to the background, and its end (`running` `true → false`) raised the “Task finished” desktop
+  notification (no `requireInteraction`, so the system clears it after a few seconds); while the page
+  stays visible the same event sounds the in-page reminder chime.
 
 Not covered: headless / API Sessions, reminders after the page is closed, macOS / Linux desktop notifications, and multiple tabs open at the same time.
 
