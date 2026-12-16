@@ -5,6 +5,10 @@
 [![check](https://github.com/In-clude/dsh-approval-reminder/actions/workflows/check.yml/badge.svg)](https://github.com/In-clude/dsh-approval-reminder/actions/workflows/check.yml)
 [![license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![node](https://img.shields.io/badge/node-%3E%3D20-brightgreen.svg)](package.json)
+[![npm package](https://img.shields.io/npm/v/dsh-approval-reminder.svg?label=npm%20package)](https://www.npmjs.com/package/dsh-approval-reminder)
+[![npm 下载量](https://img.shields.io/npm/dt/dsh-approval-reminder.svg?label=npm%20%E4%B8%8B%E8%BD%BD%E9%87%8F)](https://www.npmjs.com/package/dsh-approval-reminder)
+[![DSH Web Plugin](https://img.shields.io/badge/DSH%20Web-Plugin-0f766e.svg)](https://github.com/In-clude/dsh-approval-reminder)
+[![DSH ≥ 0.3.0-rc.1](https://img.shields.io/badge/DSH-%E2%89%A5%200.3.0--rc.1-2563eb.svg)](#安装)
 
 命令在 DeepSeek Harness 里等待审批、智能体提问等你选择、或会话跑完一轮时，用 **Windows 桌面通知**提醒你；你正看着 DSH 页面时，也可以让**提示音**响一声。
 

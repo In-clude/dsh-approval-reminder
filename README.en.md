@@ -5,6 +5,10 @@
 [![check](https://github.com/In-clude/dsh-approval-reminder/actions/workflows/check.yml/badge.svg)](https://github.com/In-clude/dsh-approval-reminder/actions/workflows/check.yml)
 [![license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![node](https://img.shields.io/badge/node-%3E%3D20-brightgreen.svg)](package.json)
+[![npm package](https://img.shields.io/npm/v/dsh-approval-reminder.svg?label=npm%20package)](https://www.npmjs.com/package/dsh-approval-reminder)
+[![npm downloads](https://img.shields.io/npm/dt/dsh-approval-reminder.svg?label=npm%20downloads)](https://www.npmjs.com/package/dsh-approval-reminder)
+[![DSH Web Plugin](https://img.shields.io/badge/DSH%20Web-Plugin-0f766e.svg)](https://github.com/In-clude/dsh-approval-reminder)
+[![DSH ≥ 0.3.0-rc.1](https://img.shields.io/badge/DSH-%E2%89%A5%200.3.0--rc.1-2563eb.svg)](#install)
 
 Raise a **Windows desktop notification** while a command waits for approval, the agent waits for you to pick an option, or a Session finishes a turn in DeepSeek Harness — and when you are looking at the DSH page, let a short **chime** sound too.
 
