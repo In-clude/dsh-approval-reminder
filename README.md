@@ -150,7 +150,7 @@ dsh plugin --profile web add "D:\path\to\dsh-approval-reminder"
 
 全屏（F11、网页全屏看视频、演示）时通知不弹，通常不是插件没触发，而是被系统或浏览器在外层拦掉了。按顺序检查：
 
-<img src="https://raw.githubusercontent.com/In-clude/dsh-approval-reminder/main/docs/images/windows11-notification-settings.png" width="80%" alt="Windows 11 设置 → 系统 → 通知：「自动启用“请勿打扰”」就在这一页，第 1 步要展开它">
+<img src="https://raw.githubusercontent.com/In-clude/dsh-approval-reminder/main/docs/images/windows11-notification-settings.png?v=1094712" width="80%" alt="Windows 11 设置 → 系统 → 通知：「自动启用“请勿打扰”」就在这一页，第 1 步要展开它">
 
 1. **Windows 的「自动勿扰」**：Windows 11 默认在「在全屏模式下使用应用时」自动打开勿扰，此时所有通知（不只网页通知）都会被静默丢弃。打开 **设置 → 系统 → 通知 → 自动启用「请勿打扰」**，取消勾选 **「在全屏模式下使用应用时」**；需要的话一并取消「投影屏幕时」「玩游戏时」「Windows 功能更新后的第一小时」。
 2. **手动打开的勿扰 / 专注助手**：任务栏通知中心里确认勿扰没开着（月亮 / 铃铛图标），开着就关掉。
